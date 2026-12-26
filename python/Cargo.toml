@@ -1,0 +1,15 @@
+[package]
+name = "faster-tinyasr-python"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "_faster_tinyasr"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+faster-tinyasr = { path = ".." }
+pyo3 = { version = "0.27", features = ["extension-module", "abi3-py39"] }

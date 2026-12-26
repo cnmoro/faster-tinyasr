@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python wheel
+        shell: bash
+        run: |
+          pip install maturin
+          maturin build --release -o dist
+          pip install dist/*.whl
+          python examples/transcribe.py pt tests/data/pt.wav

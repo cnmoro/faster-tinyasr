@@ -1,0 +1,46 @@
+[package]
+name = "faster-tinyasr"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+description = "Fast, low-memory English / Portuguese speech-to-text with the model baked into the library"
+repository = "https://github.com/cnmoro/faster-tinyasr"
+keywords = ["speech-to-text", "asr", "transcription", "portuguese", "streaming"]
+include = ["src/**", "models/tinyasr-en-pt.bin", "Cargo.toml", "README.md", "LICENSE", "NOTICE"]
+
+[lib]
+name = "faster_tinyasr"
+
+[[bin]]
+name = "ftasr"
+path = "src/bin/ftasr.rs"
+
+[[bin]]
+name = "bake"
+path = "src/bin/bake.rs"
+required-features = ["bake"]
+
+[lints.clippy]
+# style of the numeric kernels
+needless_range_loop = "allow"
+manual_is_multiple_of = "allow"
+collapsible_if = "allow"
+overly_complex_bool_expr = "allow" # cfg!(target_arch) in conditions
+too_many_arguments = "allow"
+
+[features]
+# only for tools/bake.sh: reads TinyASR's model files and writes the baked one
+bake = []
+
+[dependencies]
+
+[workspace]
+members = ["python"]
+default-members = ["."]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

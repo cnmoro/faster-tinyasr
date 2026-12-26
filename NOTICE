@@ -1,0 +1,12 @@
+faster-tinyasr
+Copyright (C) 2026 the faster-tinyasr contributors. Licensed under the GNU GPL, version 3 or later (see LICENSE).
+
+It is derived from TinyASR by Daniil Karashkevich (dkaraush), https://github.com/dkaraush/tinyasr,
+GPL-3.0-or-later: the neural network kernels, the Zipformer2 transducer, the live recognition logic and the
+INT4 model weights. Changes: reduced to English and Portuguese, models baked into the library, loading and
+live recognition reworked, new public API, command line tool and Python bindings.
+
+models/tinyasr-en-pt.bin contains
+  - TinyASR's en-es-it-pt model, pruned to English and Portuguese (GPL-3.0-or-later); upstream reports it was
+    trained on YODAS (CC BY 3.0) among other data, see the TinyASR repository;
+  - Silero VAD (https://github.com/snakers4/silero-vad), MIT License, Copyright (c) 2020-present Silero Team.
