@@ -123,7 +123,8 @@ triggers a decode: up to about 1 s on one thread and 0.3 s on four, in the longe
 Memory, measured on Linux: loading the model allocates 0.2 MB; transcribing or streaming uses 25-45 MB of heap on top
 of the model's ~45 MB of file-backed pages.
 
-The ARM (NEON, dot product, i8mm) code paths come from upstream; the numbers above are all x86-64.
+The ARM (NEON, dot product, i8mm) code paths come from upstream. CI runs the tests on ARM Linux and macOS, but the
+numbers above are all x86-64: ARM speed has not been measured.
 
 ## How the model is baked
 
