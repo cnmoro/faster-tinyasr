@@ -13,32 +13,28 @@ transducer, INT4 weights, Silero VAD), kept to two languages.
 - **34-42x faster than real time** on one core, 80-94x with four threads.
 - Live transcription at **10x real time** on one core, with punctuation, capitals and word timestamps.
 
-## Command line
+## Install
 
 ```sh
-cargo install --git https://github.com/cnmoro/faster-tinyasr
-
-ftasr -l pt entrevista.wav                  # text
-ftasr -l en talk.mp3 --format srt > talk.srt
-ftasr -l en *.wav --format json             # words with times
-ftasr -l pt --mic                           # live captions (Linux, needs arecord)
-
-# live, from anything that can write raw 16-bit mono PCM
-ffmpeg -loglevel error -i rtsp://camera/audio -f s16le -ar 16000 -ac 1 - | ftasr -l pt --stream
+pip install faster-tinyasr
 ```
+
+Prebuilt wheels with the models inside, for Python 3.9 and later. No compiler, numpy or model download needed.
+
+| System | Architectures |
+|---|---|
+| Linux, glibc 2.17+ and musl (Alpine) | x86-64, ARM64 |
+| macOS | Apple Silicon (11+), Intel (10.12+) |
+| Windows | x86-64 |
 
 ## Python
-
-```sh
-pip install git+https://github.com/cnmoro/faster-tinyasr     # builds from source: needs Rust 1.89+
-```
 
 ```python
 from faster_tinyasr import Recognizer
 
 asr = Recognizer("pt")                       # or "en"
 
-result = asr.transcribe("audio.ogg")         # path, bytes, or a numpy array
+result = asr.transcribe("audio.wav")         # path, bytes, or a numpy array
 print(result.text)
 for s in result.segments:
     print(f"{s.start:.2f}-{s.end:.2f} {s.text}")
@@ -54,7 +50,23 @@ stream.finish()
 ```
 
 Samples are taken to be 16 kHz mono unless you pass `sample_rate`. The GIL is released while recognizing, so Python
-threads transcribe in parallel. [`examples/microphone.py`](examples/microphone.py) captions a microphone.
+threads transcribe in parallel.
+[`examples/microphone.py`](https://github.com/cnmoro/faster-tinyasr/blob/main/examples/microphone.py) captions a
+microphone.
+
+## Command line
+
+The package installs the `ftasr` command. Without Python: `cargo install --git https://github.com/cnmoro/faster-tinyasr`.
+
+```sh
+ftasr -l pt entrevista.wav                  # text
+ftasr -l en talk.mp3 --format srt > talk.srt
+ftasr -l en *.wav --format json             # words with times (the shell expands *: not in Windows cmd)
+ftasr -l pt --mic                           # live captions (Linux, needs arecord)
+
+# live, from anything that can write raw 16-bit mono PCM
+ffmpeg -loglevel error -i rtsp://camera/audio -f s16le -ar 16000 -ac 1 - | ftasr -l pt --stream
+```
 
 ## Rust
 
@@ -123,12 +135,18 @@ triggers a decode: up to about 1 s on one thread and 0.3 s on four, in the longe
 Memory, measured on Linux: loading the model allocates 0.2 MB; transcribing or streaming uses 25-45 MB of heap on top
 of the model's ~45 MB of file-backed pages.
 
-The ARM (NEON, dot product, i8mm) code paths come from upstream. CI runs the tests on ARM Linux and macOS, but the
-numbers above are all x86-64: ARM speed has not been measured.
+The same clips on an **Apple M4**:
+
+| | English | Portuguese |
+|---|---|---|
+| Files, 1 / 4 threads | 105x / 226x | 84x / 192x |
+| Live, 1 / 4 threads | 26x / 46x | 24x / 43x |
+| Live, time per 100 ms push, p95, 1 thread | 13 ms | 22 ms |
+| Word error rate, files / live | 8.79% / 8.88% | 6.16% / 6.71% |
 
 ## How the model is baked
 
-[`models/tinyasr-en-pt.bin`](models) (43 MB) holds TinyASR's `en-es-it-pt` model without the Spanish and Italian
+[`models/tinyasr-en-pt.bin`](https://github.com/cnmoro/faster-tinyasr/tree/main/models) (43 MB) holds TinyASR's `en-es-it-pt` model without the Spanish and Italian
 tokens, plus Silero VAD, with every weight already in the layout the kernels use. The library includes it as
 read-only data. To rebuild it from upstream's files:
 
@@ -141,9 +159,15 @@ tools/bake.sh
 - You say which language is spoken; it is not detected, and audio in another language gives nonsense.
 - The model expects wideband speech: 8 kHz telephone audio works, with more mistakes.
 - No diarization, translation or custom vocabulary.
-- x86-64 and 64-bit ARM are the targets. Builds for x86-64 pick SSE, AVX2, AVX-512 or VNNI code at run time.
+- 64-bit only. On x86-64 the SSE, AVX2, AVX-512 or VNNI code is picked at run time, on ARM NEON, dot product or
+  i8mm.
+
+## Building the wheels
+
+[`tools/build-wheels.sh`](https://github.com/cnmoro/faster-tinyasr/blob/main/tools/build-wheels.sh) builds all of
+them from the committed source: Linux with zig, macOS and Windows on machines reached over ssh.
 
 ## License
 
 **GPL-3.0-or-later**, as TinyASR, from which the engine and the model weights derive. A program that links this
-library and is distributed has to be GPL-compatible. Silero VAD is MIT-licensed. See [NOTICE](NOTICE).
+library and is distributed has to be GPL-compatible. Silero VAD is MIT-licensed. See [NOTICE](https://github.com/cnmoro/faster-tinyasr/blob/main/NOTICE).
