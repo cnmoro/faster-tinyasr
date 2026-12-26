@@ -31,6 +31,8 @@ compile_error!("the baked model is little-endian");
 
 pub mod audio;
 mod blob;
+#[doc(hidden)]
+pub mod cli;
 mod fbank;
 mod file;
 mod kernels;

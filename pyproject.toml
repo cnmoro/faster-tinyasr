@@ -1,5 +1,5 @@
 [build-system]
-requires = ["maturin>=1.7,<2"]
+requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
@@ -7,9 +7,33 @@ name = "faster-tinyasr"
 version = "0.1.0"
 description = "Fast, low-memory English / Portuguese speech-to-text with the model built in"
 readme = "README.md"
-license = { text = "GPL-3.0-or-later" }
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.9"
 dependencies = []
+keywords = ["speech-to-text", "asr", "transcription", "portuguese", "english", "streaming", "offline"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Natural Language :: English",
+    "Natural Language :: Portuguese",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+[project.scripts]
+ftasr = "faster_tinyasr.__main__:main"
+
+[project.urls]
+Source = "https://github.com/cnmoro/faster-tinyasr"
+Issues = "https://github.com/cnmoro/faster-tinyasr/issues"
+
+[tool.maturin.sbom]
+rust = false # it records the paths of the build machine
 
 [tool.maturin]
 manifest-path = "python/Cargo.toml"

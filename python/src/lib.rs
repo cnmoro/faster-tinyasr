@@ -1,6 +1,7 @@
 //! Python bindings of faster-tinyasr. Inference runs with the GIL released.
 
 use std::collections::VecDeque;
+use std::ffi::OsString;
 use std::io::Cursor;
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
@@ -313,8 +314,15 @@ impl Recognizer {
     }
 }
 
+/// The `ftasr` command line; returns its exit status.
+#[pyfunction]
+fn _cli(py: Python, args: Vec<OsString>) -> u8 {
+    py.detach(|| core::cli::run(args))
+}
+
 #[pymodule]
 fn _faster_tinyasr(m: &Bound<PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(_cli, m)?)?;
     m.add_class::<Recognizer>()?;
     m.add_class::<Stream>()?;
     m.add_class::<SegmentIterator>()?;

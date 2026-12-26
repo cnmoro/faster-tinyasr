@@ -2,5 +2,5 @@
 __pycache__/
 *.so
 *.whl
-/dist
+/dist/
 .venv/
